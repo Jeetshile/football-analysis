@@ -1,0 +1,63 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Environments
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv*/
+*.env
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# --- Model / ML / CV Files ---
+# YOLO weights + ML models
+*.pt
+*.pth
+*.onnx
+*.engine
+models/
+weights/
+
+# Temporary detection/tracking outputs
+runs/
+outputs/
+logs/
+
+# --- Video / Dataset Files ---
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+videos/
+datasets/
+
+# --- Images (optional) ---
+# comment out if you want to keep sample images
+*.png
+*.jpg
+*.jpeg
+
+# --- System / IDE ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Build / Cache ---
+__pycache__/
+*.cache
+*.log
+
+# --- Ultralytics YOLO specific ---
+ultralytics/

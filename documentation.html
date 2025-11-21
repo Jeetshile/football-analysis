@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Analysis Project Documentation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        h1, h2 {
+            color: #2c3e50;
+        }
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        .module-card {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .output-section {
+            background-color: #f5f6fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .metric {
+            display: inline-block;
+            background: #fff;
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .visualization {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 10px 0;
+            text-align: center;
+        }
+    
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        .stats-table th, .stats-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        .stats-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .stats-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    
+    
+        .heatmap-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .heatmap-image {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .heatmap-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .heatmap-item {
+            flex: 0 0 30%;
+            min-width: 250px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .team-heatmaps {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+    
+    </style>
+</head>
+<body>
+    <!-- Previous sections remain unchanged -->
+
+    <div class="section">
+        <h2>Project Outputs</h2>
+        
+        <div class="output-section">
+            <h3>Video Analysis Outputs</h3>
+            <div class="visualization">
+                <h4>Player Tracking</h4>
+                <ul>
+                    <li>Unique player IDs displayed on screen</li>
+                    <li>Team color-coded ellipses around players</li>
+                    <li>Ball tracking with green triangle indicator</li>
+                    <li>Referee tracking with yellow ellipse indicators</li>
+                </ul>
+            </div>
+
+            <div class="visualization">
+                <h4>Speed and Distance Metrics</h4>
+                <ul>
+                    <li>Real-time speed display (km/h) above each player</li>
+                    <li>Cumulative distance covered (m) below speed</li>
+                    <li>Updates every 5 frames (configurable in SpeedAndDistance_Estimator)</li>
+                    <li>Metrics displayed in black text with white background for visibility</li>
+                </ul>
+            </div>
+
+            <div class="visualization">
+                <h4>Camera Movement Analysis</h4>
+                <ul>
+                    <li>X and Y movement values displayed in top-left corner</li>
+                    <li>Semi-transparent white background for readability</li>
+                    <li>Updates every frame with current movement values</li>
+                </ul>
+            </div>
+
+            <div class="visualization">
+                <h4>Team Statistics</h4>
+                <ul>
+                    <li>Ball possession percentage per team</li>
+                    <li>Display in bottom-right corner with semi-transparent background</li>
+                    <li>Real-time updates as possession changes</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="output-section">
+            <h3>File Outputs</h3>
+            <div class="metric">
+                <strong>Video Output:</strong> output_videos/output_video.avi
+            </div>
+            <div class="metric">
+                <strong>Cache Files:</strong> stubs/track_stubs.pkl, stubs/camera_movement_stub.pkl
+            </div>
+        </div>
+
+        <div class="output-section">
+            <h3>Performance Metrics</h3>
+            <div class="metric">
+                <strong>Frame Processing:</strong> 24 FPS (standard video rate)
+            </div>
+            <div class="metric">
+                <strong>Player Detection Range:</strong> Up to 70 units for ball possession
+            </div>
+            <div class="metric">
+                <strong>Camera Movement Threshold:</strong> 5 units minimum distance
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Accessing Results</h2>
+        <ol>
+            <li>Run the main script:
+                <code>python main.py</code>
+            </li>
+            <li>Output video will be saved in the output_videos folder</li>
+            <li>Cached analysis results are stored in the stubs folder</li>
+            <li>Real-time visualization includes:
+                <ul>
+                    <li>Player tracking and team assignments</li>
+                    <li>Speed and distance measurements</li>
+                    <li>Ball possession statistics</li>
+                    <li>Camera movement data</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <!-- Add this before closing body tag -->
+    <div class="output-section">
+        <h3>Latest Analysis Results</h3>
+        <div id="dynamic-metrics">
+            Loading...
+        </div>
+    </div>
+
+    <script>
+    fetch('docs_data.json')
+        .then(response => response.json())
+        .then(data => {
+            const metricsDiv = document.getElementById('dynamic-metrics');
+            metricsDiv.innerHTML = `
+                <div class="metric">
+                    <strong>Last Analysis Run:</strong> ${data.last_run}
+                </div>
+                <div class="metric">
+                    <strong>Total Frames Analyzed:</strong> ${data.total_frames}
+                </div>
+                <div class="metric">
+                    <strong>Team 1 Ball Possession:</strong> ${data.team1_possession}
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Ball Possession:</strong> ${data.team2_possession}
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error('Error loading metrics:', error);
+            document.getElementById('dynamic-metrics').innerHTML = 'Run analysis to see metrics';
+        });
+    </script>
+    </body>
+    </html
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <div class="section">
+        <h2>Latest Analysis Results</h2>
+        
+        <div class="output-section">
+            <h3>Match Overview</h3>
+            <div class="metric">
+                <strong>Analysis Date:</strong> 2025-04-24 11:10:19
+            </div>
+            <div class="metric">
+                <strong>Total Frames Analyzed:</strong> 750
+            </div>
+            <div class="metric">
+                <strong>Total Players Tracked:</strong> 39
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>Team Statistics</h3>
+            <div class="visualization">
+                <h4>Team Composition</h4>
+                <div class="metric">
+                    <strong>Team 1 Players:</strong> 19
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Players:</strong> 20
+                </div>
+            </div>
+            
+            <div class="visualization">
+                <h4>Ball Possession</h4>
+                <div class="metric">
+                    <strong>Team 1:</strong> 54.53%
+                </div>
+                <div class="metric">
+                    <strong>Team 2:</strong> 45.47%
+                </div>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>Player Highlights</h3>
+            <div class="metric">
+                <strong>Fastest Player:</strong> Player #132 (60.91 km/h)
+            </div>
+            
+            <h4>Top Players by Team</h4>
+            <table class="stats-table">
+                <tr>
+                    <th>Player ID</th>
+                    <th>Team</th>
+                    <th>Max Speed (km/h)</th>
+                    <th>Distance (m)</th>
+                    <th>Ball Possession Count</th>
+                </tr>
+    
+                <tr>
+                    <td>132</td>
+                    <td>1</td>
+                    <td>60.91</td>
+                    <td>0.00</td>
+                    <td>3</td>
+                </tr>
+        
+                <tr>
+                    <td>8</td>
+                    <td>2</td>
+                    <td>52.94</td>
+                    <td>0.00</td>
+                    <td>7</td>
+                </tr>
+        
+                <tr>
+                    <td>15</td>
+                    <td>1</td>
+                    <td>45.96</td>
+                    <td>0.00</td>
+                    <td>3</td>
+                </tr>
+        
+                <tr>
+                    <td>12</td>
+                    <td>1</td>
+                    <td>41.73</td>
+                    <td>0.00</td>
+                    <td>25</td>
+                </tr>
+        
+                <tr>
+                    <td>142</td>
+                    <td>1</td>
+                    <td>40.86</td>
+                    <td>0.00</td>
+                    <td>0</td>
+                </tr>
+        
+            </table>
+        </div>
+    
+        <div class="output-section">
+            <h3>Movement Heatmaps</h3>
+            <div class="visualization">
+                <h4>Team Movement Analysis</h4>
+        
+                <div class="heatmap-container">
+                    <h5>Team 1 Movement Heatmap</h5>
+                    <img src="output_heatmaps/team_1_heatmap.png" alt="Team 1 Heatmap" class="heatmap-image">
+                </div>
+                
+                <div class="heatmap-container">
+                    <h5>Team 2 Movement Heatmap</h5>
+                    <img src="output_heatmaps/team_2_heatmap.png" alt="Team 2 Heatmap" class="heatmap-image">
+                </div>
+                
+            </div>
+            
+            <div class="visualization">
+                <h4>Top Player Movement Analysis</h4>
+        
+            </div>
+        </div>
+        
+    </div>
+    /div>
+
+    <script>
+    fetch('docs_data.json')
+        .then(response => response.json())
+        .then(data => {
+            const metricsDiv = document.getElementById('dynamic-metrics');
+            metricsDiv.innerHTML = `
+                <div class="metric">
+                    <strong>Last Analysis Run:</strong> ${data.last_run}
+                </div>
+                <div class="metric">
+                    <strong>Total Frames Analyzed:</strong> ${data.total_frames}
+                </div>
+                <div class="metric">
+                    <strong>Team 1 Ball Possession:</strong> ${data.team1_possession}
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Ball Possession:</strong> ${data.team2_possession}
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error('Error loading metrics:', error);
+            document.getElementById('dynamic-metrics').innerHTML = 'Run analysis to see metrics';
+        });
+    </script>
+    </body>
+    </html
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <div class="section">
+        <h2>Latest Analysis Results</h2>
+        
+        <div class="output-section">
+            <h3>Match Overview</h3>
+            <div class="metric">
+                <strong>Analysis Date:</strong> 2025-04-04 10:47:23
+            </div>
+            <div class="metric">
+                <strong>Total Frames Analyzed:</strong> 750
+            </div>
+            <div class="metric">
+                <strong>Total Players Tracked:</strong> 39
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>Team Statistics</h3>
+            <div class="visualization">
+                <h4>Team Composition</h4>
+                <div class="metric">
+                    <strong>Team 1 Players:</strong> 19
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Players:</strong> 20
+                </div>
+            </div>
+            
+            <div class="visualization">
+                <h4>Ball Possession</h4>
+                <div class="metric">
+                    <strong>Team 1:</strong> 54.53%
+                </div>
+                <div class="metric">
+                    <strong>Team 2:</strong> 45.47%
+                </div>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>Player Highlights</h3>
+            <div class="metric">
+                <strong>Fastest Player:</strong> Player #132 (60.91 km/h)
+            </div>
+            
+            <h4>Top Players by Team</h4>
+            <table class="stats-table">
+                <tr>
+                    <th>Player ID</th>
+                    <th>Team</th>
+                    <th>Max Speed (km/h)</th>
+                    <th>Distance (m)</th>
+                    <th>Ball Possession Count</th>
+                </tr>
+    
+                <tr>
+                    <td>132</td>
+                    <td>1</td>
+                    <td>60.91</td>
+                    <td>0.00</td>
+                    <td>3</td>
+                </tr>
+        
+                <tr>
+                    <td>8</td>
+                    <td>2</td>
+                    <td>52.94</td>
+                    <td>0.00</td>
+                    <td>7</td>
+                </tr>
+        
+                <tr>
+                    <td>15</td>
+                    <td>1</td>
+                    <td>45.96</td>
+                    <td>0.00</td>
+                    <td>3</td>
+                </tr>
+        
+                <tr>
+                    <td>12</td>
+                    <td>1</td>
+                    <td>41.73</td>
+                    <td>0.00</td>
+                    <td>25</td>
+                </tr>
+        
+                <tr>
+                    <td>142</td>
+                    <td>1</td>
+                    <td>40.86</td>
+                    <td>0.00</td>
+                    <td>0</td>
+                </tr>
+        
+            </table>
+        </div>
+    
+        <div class="output-section">
+            <h3>Movement Heatmaps</h3>
+            <div class="visualization">
+                <h4>Team Movement Analysis</h4>
+        
+                <div class="heatmap-container">
+                    <h5>Team 1 Movement Heatmap</h5>
+                    <img src="output_heatmaps/team_1_heatmap.png" alt="Team 1 Heatmap" class="heatmap-image">
+                </div>
+                
+                <div class="heatmap-container">
+                    <h5>Team 2 Movement Heatmap</h5>
+                    <img src="output_heatmaps/team_2_heatmap.png" alt="Team 2 Heatmap" class="heatmap-image">
+                </div>
+                
+            </div>
+            
+            <div class="visualization">
+                <h4>Top Player Movement Analysis</h4>
+        
+            </div>
+        </div>
+        
+    </div>
+    /div>
+
+    <script>
+    fetch('docs_data.json')
+        .then(response => response.json())
+        .then(data => {
+            const metricsDiv = document.getElementById('dynamic-metrics');
+            metricsDiv.innerHTML = `
+                <div class="metric">
+                    <strong>Last Analysis Run:</strong> ${data.last_run}
+                </div>
+                <div class="metric">
+                    <strong>Total Frames Analyzed:</strong> ${data.total_frames}
+                </div>
+                <div class="metric">
+                    <strong>Team 1 Ball Possession:</strong> ${data.team1_possession}
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Ball Possession:</strong> ${data.team2_possession}
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error('Error loading metrics:', error);
+            document.getElementById('dynamic-metrics').innerHTML = 'Run analysis to see metrics';
+        });
+    </script>
+    </body>
+    </html
+    
+    
+    
+    
+    
+    
+    <div class="section">
+        <h2>Latest Analysis Results</h2>
+        
+        <div class="output-section">
+            <h3>Match Overview</h3>
+            <div class="metric">
+                <strong>Analysis Date:</strong> 2025-03-27 21:03:04
+            </div>
+            <div class="metric">
+                <strong>Total Frames Analyzed:</strong> 750
+            </div>
+            <div class="metric">
+                <strong>Total Players Tracked:</strong> 39
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>Team Statistics</h3>
+            <div class="visualization">
+                <h4>Team Composition</h4>
+                <div class="metric">
+                    <strong>Team 1 Players:</strong> 21
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Players:</strong> 18
+                </div>
+            </div>
+            
+            <div class="visualization">
+                <h4>Ball Possession</h4>
+                <div class="metric">
+                    <strong>Team 1:</strong> 65.87%
+                </div>
+                <div class="metric">
+                    <strong>Team 2:</strong> 34.13%
+                </div>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>Player Highlights</h3>
+            <div class="metric">
+                <strong>Fastest Player:</strong> Player #132 (60.91 km/h)
+            </div>
+            
+            <h4>Top Players by Team</h4>
+            <table class="stats-table">
+                <tr>
+                    <th>Player ID</th>
+                    <th>Team</th>
+                    <th>Max Speed (km/h)</th>
+                    <th>Distance (m)</th>
+                    <th>Ball Possession Count</th>
+                </tr>
+    
+                <tr>
+                    <td>132</td>
+                    <td>2</td>
+                    <td>60.91</td>
+                    <td>0.00</td>
+                    <td>3</td>
+                </tr>
+        
+                <tr>
+                    <td>8</td>
+                    <td>1</td>
+                    <td>52.94</td>
+                    <td>0.00</td>
+                    <td>7</td>
+                </tr>
+        
+                <tr>
+                    <td>15</td>
+                    <td>2</td>
+                    <td>45.96</td>
+                    <td>0.00</td>
+                    <td>3</td>
+                </tr>
+        
+                <tr>
+                    <td>12</td>
+                    <td>2</td>
+                    <td>41.73</td>
+                    <td>0.00</td>
+                    <td>25</td>
+                </tr>
+        
+                <tr>
+                    <td>142</td>
+                    <td>2</td>
+                    <td>40.86</td>
+                    <td>0.00</td>
+                    <td>0</td>
+                </tr>
+        
+            </table>
+        </div>
+    
+        <div class="output-section">
+            <h3>Movement Heatmaps</h3>
+            <div class="visualization">
+                <h4>Team Movement Analysis</h4>
+        
+                <div class="heatmap-container">
+                    <h5>Team 1 Movement Heatmap</h5>
+                    <img src="output_heatmaps/team_1_heatmap.png" alt="Team 1 Heatmap" class="heatmap-image">
+                </div>
+                
+                <div class="heatmap-container">
+                    <h5>Team 2 Movement Heatmap</h5>
+                    <img src="output_heatmaps/team_2_heatmap.png" alt="Team 2 Heatmap" class="heatmap-image">
+                </div>
+                
+            </div>
+            
+            <div class="visualization">
+                <h4>Top Player Movement Analysis</h4>
+        
+            </div>
+        </div>
+        
+    </div>
+    /div>
+
+    <script>
+    fetch('docs_data.json')
+        .then(response => response.json())
+        .then(data => {
+            const metricsDiv = document.getElementById('dynamic-metrics');
+            metricsDiv.innerHTML = `
+                <div class="metric">
+                    <strong>Last Analysis Run:</strong> ${data.last_run}
+                </div>
+                <div class="metric">
+                    <strong>Total Frames Analyzed:</strong> ${data.total_frames}
+                </div>
+                <div class="metric">
+                    <strong>Team 1 Ball Possession:</strong> ${data.team1_possession}
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Ball Possession:</strong> ${data.team2_possession}
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error('Error loading metrics:', error);
+            document.getElementById('dynamic-metrics').innerHTML = 'Run analysis to see metrics';
+        });
+    </script>
+    </body>
+    </html
+    
+    
+    
+    <div class="section">
+        <h2>Latest Analysis Results</h2>
+        
+        <div class="output-section">
+            <h3>Match Overview</h3>
+            <div class="metric">
+                <strong>Analysis Date:</strong> 2025-03-27 20:39:08
+            </div>
+            <div class="metric">
+                <strong>Total Frames Analyzed:</strong> 750
+            </div>
+            <div class="metric">
+                <strong>Total Players Tracked:</strong> 39
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>Team Statistics</h3>
+            <div class="visualization">
+                <h4>Team Composition</h4>
+                <div class="metric">
+                    <strong>Team 1 Players:</strong> 19
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Players:</strong> 20
+                </div>
+            </div>
+            
+            <div class="visualization">
+                <h4>Ball Possession</h4>
+                <div class="metric">
+                    <strong>Team 1:</strong> 54.53%
+                </div>
+                <div class="metric">
+                    <strong>Team 2:</strong> 45.47%
+                </div>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>Player Highlights</h3>
+            <div class="metric">
+                <strong>Fastest Player:</strong> Player #132 (60.91 km/h)
+            </div>
+            
+            <h4>Top Players by Team</h4>
+            <table class="stats-table">
+                <tr>
+                    <th>Player ID</th>
+                    <th>Team</th>
+                    <th>Max Speed (km/h)</th>
+                    <th>Distance (m)</th>
+                    <th>Ball Possession Count</th>
+                </tr>
+    
+                <tr>
+                    <td>132</td>
+                    <td>1</td>
+                    <td>60.91</td>
+                    <td>0.00</td>
+                    <td>3</td>
+                </tr>
+        
+                <tr>
+                    <td>8</td>
+                    <td>2</td>
+                    <td>52.94</td>
+                    <td>0.00</td>
+                    <td>7</td>
+                </tr>
+        
+                <tr>
+                    <td>15</td>
+                    <td>1</td>
+                    <td>45.96</td>
+                    <td>0.00</td>
+                    <td>3</td>
+                </tr>
+        
+                <tr>
+                    <td>12</td>
+                    <td>1</td>
+                    <td>41.73</td>
+                    <td>0.00</td>
+                    <td>25</td>
+                </tr>
+        
+                <tr>
+                    <td>142</td>
+                    <td>1</td>
+                    <td>40.86</td>
+                    <td>0.00</td>
+                    <td>0</td>
+                </tr>
+        
+            </table>
+        </div>
+    
+        <div class="output-section">
+            <h3>Movement Heatmaps</h3>
+            <div class="visualization">
+                <h4>Team Movement Analysis</h4>
+        
+                <div class="heatmap-container">
+                    <h5>Team 1 Movement Heatmap</h5>
+                    <img src="output_heatmaps/team_1_heatmap.png" alt="Team 1 Heatmap" class="heatmap-image">
+                </div>
+                
+                <div class="heatmap-container">
+                    <h5>Team 2 Movement Heatmap</h5>
+                    <img src="output_heatmaps/team_2_heatmap.png" alt="Team 2 Heatmap" class="heatmap-image">
+                </div>
+                
+            </div>
+            
+            <div class="visualization">
+                <h4>Top Player Movement Analysis</h4>
+        
+            </div>
+        </div>
+        
+    </div>
+    /div>
+
+    <script>
+    fetch('docs_data.json')
+        .then(response => response.json())
+        .then(data => {
+            const metricsDiv = document.getElementById('dynamic-metrics');
+            metricsDiv.innerHTML = `
+                <div class="metric">
+                    <strong>Last Analysis Run:</strong> ${data.last_run}
+                </div>
+                <div class="metric">
+                    <strong>Total Frames Analyzed:</strong> ${data.total_frames}
+                </div>
+                <div class="metric">
+                    <strong>Team 1 Ball Possession:</strong> ${data.team1_possession}
+                </div>
+                <div class="metric">
+                    <strong>Team 2 Ball Possession:</strong> ${data.team2_possession}
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error('Error loading metrics:', error);
+            document.getElementById('dynamic-metrics').innerHTML = 'Run analysis to see metrics';
+        });
+    </script>
+    </body>
+    </html>
